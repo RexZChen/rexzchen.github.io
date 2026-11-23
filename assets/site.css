@@ -550,6 +550,16 @@ html[lang="sv"] [data-lang="en"] {
     color: var(--muted);
 }
 
+/* The degree rides on the surname at a smaller size and never breaks onto its
+   own line. */
+.name-tail { white-space: nowrap; }
+
+.name-suffix {
+    font-size: .36em;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
 
 .name-cn {
     font-family: var(--cjk);
