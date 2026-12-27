@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/site.css?v=25">
+    <link rel="stylesheet" href="assets/site.css?v=26">
 </head>
 <body>
     <a class="skip-link" href="#home"><span data-lang="en">Skip to content</span><span data-lang="sv" lang="sv">Hoppa till innehåll</span></a>
@@ -155,18 +155,40 @@
                     </p>
                 </div>
 
-                <!-- A plain anchor, so it still works with scripts off. The pops
-                     are injected by JS and simply do not exist without it.
-                     .fika-sheen is the light sweep; the label and arrow sit above
-                     it and separate on hover. -->
-                <a class="fika" href="#contact-info" id="fika">
+                <button class="fika js-only" type="button" id="fika"
+                        aria-expanded="false" aria-controls="fika-contact">
                     <span class="fika-pop" id="fika-pop" aria-hidden="true"></span>
                     <span class="fika-clip" aria-hidden="true"><span class="fika-sheen"></span></span>
                     <span class="fika-label" data-lang="en">Fika with me?</span><span class="fika-label" data-lang="sv" lang="sv">Fika med mig?</span>
                     <svg class="fika-arrow" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M5 12h13M12 5l7 7-7 7"></path>
                     </svg>
-                </a>
+                </button>
+                <noscript><a class="fika" href="#contact-info">Fika with me? &rarr;</a></noscript>
+            </div>
+
+            <!-- The button stays in its own row as the postcard unfolds. -->
+            <div class="fika-drawer" id="fika-contact" role="region" aria-labelledby="fika" inert>
+                <div class="fika-fold">
+                    <div class="fika-card">
+                        <div class="fika-note">
+                            <p class="eyebrow">Zirong Chen <span data-contact="contact-address"></span></p>
+                            <div class="copy-row">
+                                <a class="fika-email"></a>
+                                <button class="copy-btn" type="button" aria-live="polite">Copy</button>
+                            </div>
+                            <p class="fika-links" data-contact="contact-links"></p>
+                        </div>
+                        <div class="fika-office">
+                            <p class="eyebrow"><span data-lang="en">Office</span><span data-lang="sv" lang="sv">Kontor</span></p>
+                            <a class="fika-street" target="_blank" rel="noopener">
+                                <span data-contact="office-street"></span>&nbsp;<span aria-hidden="true">↗</span>
+                            </a>
+                            <p class="fika-links" data-contact="office-campus"></p>
+                        </div>
+                        <img class="fika-stamp" src="imgs/fika-stockholm.webp" width="400" height="400" alt="" decoding="async">
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -511,15 +533,15 @@
                          so it stays copyable for people and unreadable to naive scrapers. -->
                     <dd class="copy-row">
                         <code id="email-text">zirongc [at] kth.se</code>
-                        <button class="copy-btn js-only" type="button" id="copy-email"
+                        <button class="copy-btn js-only" type="button" id="copy-email" aria-live="polite"
                                 data-user="zirongc" data-host="kth.se">Copy</button>
                     </dd>
                     <dt><span data-lang="en">Office</span><span data-lang="sv" lang="sv">Kontor</span></dt>
-                    <dd>Lindstedtsvägen 30, <a href="https://www.tecosa.center.kth.se/" target="_blank">TECoSA</a>, <a href="https://www.kth.se/en" target="_blank">KTH Royal Institute of Technology</a></dd>
+                    <dd><span id="office-street">Lindstedtsvägen 30</span>, <span id="office-campus"><a href="https://www.tecosa.center.kth.se/" target="_blank">TECoSA</a>, <a href="https://www.kth.se/en" target="_blank">KTH Royal Institute of Technology</a></span></dd>
                     <dt><span data-lang="en">Address</span><span data-lang="sv" lang="sv">Adress</span></dt>
-                    <dd>Södermalm, Stockholm, SE</dd>
+                    <dd id="contact-address">Södermalm, Stockholm, SE</dd>
                     <dt><span data-lang="en">Links</span><span data-lang="sv" lang="sv">Länkar</span></dt>
-                    <dd><a href="https://scholar.google.com/citations?user=wo6wou8AAAAJ" target="_blank">Google Scholar</a> &middot; <a href="https://orcid.org/0000-0002-6466-4549" target="_blank">ORCID</a> &middot; <a href="https://www.linkedin.com/in/zirong-chen-567070190" target="_blank">LinkedIn</a></dd>
+                    <dd id="contact-links"><a href="https://scholar.google.com/citations?user=wo6wou8AAAAJ" target="_blank">Google Scholar</a> &middot; <a href="https://orcid.org/0000-0002-6466-4549" target="_blank">ORCID</a> &middot; <a href="https://www.linkedin.com/in/zirong-chen-567070190" target="_blank">LinkedIn</a></dd>
                 </dl>
             </section>
 
@@ -885,27 +907,62 @@
             tick();
         }
 
-        // ---- Copy the address. Assembled here so it never sits in the markup. ----
-        const copyBtn = document.getElementById('copy-email');
-        const emailEl = document.getElementById('email-text');
-        if (copyBtn && emailEl) {
-            const address = copyBtn.dataset.user + '@' + copyBtn.dataset.host;
-            emailEl.textContent = address;
+        // Keep the Contact section as the single source for the postcard.
+        const postcard = document.getElementById('fika-contact');
+        postcard.querySelectorAll('[data-contact]').forEach(field => {
+            const source = document.getElementById(field.dataset.contact);
+            field.append(...source.cloneNode(true).childNodes);
+        });
+        const street = document.getElementById('office-street').textContent;
+        postcard.querySelector('.fika-street').href =
+            'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(street + ', Stockholm, Sweden');
 
-            const idle = () => { copyBtn.textContent = t('Copy', 'Kopiera'); };
-            idle();
-            addEventListener('langchange', () => { if (!copyBtn.dataset.state) idle(); });
+        function setFikaOpen(open) {
+            fikaEl.setAttribute('aria-expanded', String(open));
+            postcard.toggleAttribute('inert', !open);
+            if (!open) return;
+
+            // Measure the full sheet even while the fold is animating. Scroll only
+            // if it would be cut off, keeping the button within reach for closing.
+            const fold = postcard.querySelector('.fika-fold');
+            const overflow = fold.getBoundingClientRect().top + fold.scrollHeight + 20 - innerHeight;
+            const shift = Math.min(overflow, fikaEl.getBoundingClientRect().top - 16);
+            if (shift > 0) window.scrollBy({ top: shift });
+        }
+
+        fikaEl.addEventListener('click', () => setFikaOpen(postcard.hasAttribute('inert')));
+        fikaEl.closest('.band-inner').addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !postcard.hasAttribute('inert')) {
+                setFikaOpen(false);
+                fikaEl.focus({ preventScroll: true });
+            }
+        });
+
+        // Assemble the email once. Each copy button has its own feedback and timer.
+        const emailParts = document.getElementById('copy-email').dataset;
+        const address = emailParts.user + '@' + emailParts.host;
+        document.querySelectorAll('.copy-row').forEach(row => {
+            const copyBtn = row.querySelector('.copy-btn');
+            const emailEl = row.querySelector('code, a');
+            emailEl.textContent = address;
+            if (emailEl.matches('a')) emailEl.href = 'mailto:' + address;
+
+            function updateCopyLabel() {
+                const state = copyBtn.dataset.state;
+                copyBtn.textContent = state === 'done' ? t('Copied', 'Kopierad')
+                    : state === 'fail' ? t('Selected', 'Markerad') : t('Copy', 'Kopiera');
+            }
+            updateCopyLabel();
+            addEventListener('langchange', updateCopyLabel);
 
             let resetTimer;
             copyBtn.addEventListener('click', async () => {
                 clearTimeout(resetTimer);
                 try {
                     await navigator.clipboard.writeText(address);
-                    copyBtn.textContent = t('Copied', 'Kopierad');
                     copyBtn.dataset.state = 'done';
                 } catch (e) {
                     // Clipboard is blocked on insecure origins and in some embedded views.
-                    copyBtn.textContent = t('Select it', 'Markera den');
                     copyBtn.dataset.state = 'fail';
                     const range = document.createRange();
                     range.selectNodeContents(emailEl);
@@ -913,12 +970,13 @@
                     sel.removeAllRanges();
                     sel.addRange(range);
                 }
+                updateCopyLabel();
                 resetTimer = setTimeout(() => {
                     delete copyBtn.dataset.state;
-                    idle();
+                    updateCopyLabel();
                 }, 2000);
             });
-        }
+        });
 
         // ---- Scroll-spy: highlight the rail nav entry for the section in view ----
         const navLinks = Array.from(document.querySelectorAll('.rail-nav a[href^="#"]'));

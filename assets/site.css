@@ -205,6 +205,7 @@ a:hover {
 .news-text a,
 .project p a,
 .spec dd a,
+.fika-links a,
 .section-note a,
 .header-sub a,
 .post-content a,
@@ -219,6 +220,7 @@ a:hover {
 .news-text a:hover,
 .project p a:hover,
 .spec dd a:hover,
+.fika-links a:hover,
 .section-note a:hover,
 .header-sub a:hover,
 .post-content a:hover,
@@ -745,6 +747,8 @@ html[lang="sv"] [data-lang="en"] {
    only usable control colour, and the system still bars ochre from being one. */
 .fika {
     position: relative;
+    cursor: pointer;
+    line-height: inherit;
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -854,6 +858,14 @@ html[lang="sv"] [data-lang="en"] {
     transform: translateX(5px);
 }
 
+.fika[aria-expanded="true"] .fika-arrow {
+    transform: rotate(-90deg);
+}
+
+.fika[aria-expanded="true"]:is(:hover, :focus-visible) .fika-arrow {
+    transform: translate(5px, -2px) rotate(-90deg);
+}
+
 /* ---------- The marks ----------
    Thrown out of the top of the button in a symmetric fan. JS supplies --x, --y
    and --r per mark, so the spread scales with however many the day calls for
@@ -913,6 +925,188 @@ html[lang="sv"] [data-lang="en"] {
 
 @keyframes fika-bob {
     50% { transform: translateY(-6px) rotate(-4deg); }
+}
+
+/* ---------- Fika postcard ----------
+   The grid folds to the actual content height in either language. Inert takes
+   the card out of the tab order as soon as the closing motion begins. */
+.fika-drawer {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .52s var(--ease), visibility 0s;
+}
+
+.fika-drawer[inert] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition-duration: .34s, 0s;
+    transition-delay: 0s, .34s;
+}
+
+.fika-fold {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fika-card {
+    --gutter: clamp(1.25rem, 3vw, 2.5rem);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr clamp(6.5rem, 10vw, 8rem);
+    align-items: center;
+    gap: var(--gutter);
+    margin-top: var(--sp-5);
+    padding: var(--sp-5) var(--gutter);
+    border-radius: var(--r-md);
+    background: var(--paper);
+    color: var(--ink);
+    transform-origin: top center;
+    transition: transform .6s var(--ease), opacity .32s ease;
+}
+
+/* Alternating blue and ochre ink along the edge of the paper. */
+.fika-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    border-radius: var(--r-md) var(--r-md) 0 0;
+    background: repeating-linear-gradient(-55deg, var(--accent) 0 10px, transparent 10px 18px,
+        var(--spark) 18px 28px, transparent 28px 36px);
+}
+
+[inert] .fika-card {
+    opacity: 0;
+    transform: perspective(1050px) rotateX(-42deg) translateY(-12px);
+    transition-duration: .36s, .18s;
+}
+
+.fika-note,
+.fika-office {
+    display: grid;
+    min-width: 0;
+    justify-items: start;
+    gap: var(--sp-2);
+}
+
+.fika-note .eyebrow,
+.fika-links {
+    text-wrap: balance;
+}
+
+.fika-note .fika-links {
+    word-spacing: .22em;
+}
+
+.fika-note .fika-links a {
+    word-spacing: normal;
+}
+
+.fika-note .eyebrow span::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 var(--sp-2) .2em;
+    background: var(--spark);
+}
+
+.fika-office {
+    padding-left: var(--gutter);
+    border-left: 1px solid var(--rule);
+}
+
+.fika-email,
+.fika-street {
+    font: 400 clamp(2.4rem, 4vw, 3.25rem)/1.1 var(--serif);
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+
+.fika-street {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    line-height: 1.45;
+}
+
+.fika-street span[aria-hidden] {
+    display: inline-block;
+    font: .5em var(--sans);
+    vertical-align: middle;
+    transition: transform .3s var(--ease);
+}
+
+.fika-street:is(:hover, :focus-visible) span[aria-hidden] {
+    transform: translate(2px, -2px);
+}
+
+.fika-card a:hover {
+    text-decoration-thickness: 1px;
+    text-underline-offset: .12em;
+}
+
+.fika-card .copy-btn {
+    min-height: 2.5rem;
+    border-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.fika-card .copy-btn:hover {
+    border-color: currentColor;
+}
+
+.fika-links {
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.fika-stamp {
+    width: 100%;
+    height: auto;
+    transform: rotate(6deg);
+    transition: transform .42s .17s cubic-bezier(.2, 1.6, .35, 1), opacity .15s .17s;
+}
+
+[inert] .fika-stamp {
+    opacity: 0;
+    transform: scale(1.35) rotate(15deg);
+    transition-delay: 0s;
+}
+
+@media (max-width: 760px) {
+    .fika-card {
+        grid-template-columns: 1fr clamp(4rem, 20vw, 7rem);
+        gap: var(--sp-3);
+    }
+
+    .fika-note {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: var(--sp-4);
+    }
+
+    .fika-office {
+        border: 0;
+        padding: 0;
+    }
+
+    .fika-email {
+        font-size: clamp(1.7rem, 8.5vw, 2.6rem);
+    }
+
+    .fika-street {
+        font-size: clamp(1.2rem, 6vw, 2rem);
+        line-height: 1.15;
+    }
+}
+
+@media (max-width: 440px) {
+    .fika-card {
+        --gutter: var(--sp-4);
+    }
+
+    .fika-note .eyebrow {
+        letter-spacing: .075em;
+    }
 }
 
 /* Venue marquee. Full bleed rather than shell-width, so the fade at each end
@@ -3390,7 +3584,7 @@ footer {
     }
 
     .band-inner {
-        padding: var(--sp-7) var(--sp-5) var(--sp-6);
+        padding: var(--sp-6) var(--sp-5) var(--sp-6);
     }
 
     /* Stacked, the button drops below the clock and goes full width rather than
@@ -3398,11 +3592,13 @@ footer {
     .band-lockup {
         flex-direction: column;
         align-items: stretch;
-        gap: var(--sp-6);
+        gap: var(--sp-7);
     }
 
-    .fika {
-        justify-content: center;
+    /* Keep the fan in the gap between the date and the full-width button. */
+    .fika-pop {
+        top: 1.4rem;
+        transform: scale(.8);
     }
 
     .namelock {
